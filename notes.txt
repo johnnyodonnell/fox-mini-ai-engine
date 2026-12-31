@@ -1,0 +1,4 @@
+
+* Future ideas
+    - Winning 2 tricks should probably just earn you 2 points, not 3
+
