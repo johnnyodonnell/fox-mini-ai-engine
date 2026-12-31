@@ -30,7 +30,7 @@ export const TRICKS_PER_ROUND = 5;
 export const TARGET_SCORE = 21;
 
 // What a player scores for taking 0 to 5 tricks. The other player takes the rest of
-// the tricks, so a row of the points table is POINTS[n] against POINTS[5 - n].
+// the tricks, so when one player scores POINTS[n], the other scores POINTS[5 - n].
 export const POINTS: readonly number[] = [6, 1, 3, 6, 6, 0];
 
 // phase drives the UI:

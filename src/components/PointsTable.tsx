@@ -1,4 +1,7 @@
-import { POINTS, TRICKS_PER_ROUND } from "../engine/game.ts";
+import { POINTS } from "../engine/game.ts";
+
+// The numbers of tricks, row by row. 3 and 4 pay the same, so they share one.
+const ROWS = [[0], [1], [2], [3, 4], [5]];
 
 // What each number of tricks pays.
 export default function PointsTable() {
@@ -6,17 +9,15 @@ export default function PointsTable() {
     <table className="points">
       <thead>
         <tr>
-          <th>Your tricks</th>
-          <th>You get</th>
-          <th>Bot gets</th>
+          <th>Tricks won</th>
+          <th>Points</th>
         </tr>
       </thead>
       <tbody>
-        {POINTS.map((points, tricks) => (
-          <tr key={tricks}>
-            <td>{tricks}</td>
-            <td>{points}</td>
-            <td>{POINTS[TRICKS_PER_ROUND - tricks]}</td>
+        {ROWS.map((tricks) => (
+          <tr key={tricks[0]}>
+            <td>{tricks.join("-")}</td>
+            <td>{POINTS[tricks[0]]}</td>
           </tr>
         ))}
       </tbody>
