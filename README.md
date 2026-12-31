@@ -54,6 +54,7 @@ The full rules are in [RULES.md](RULES.md). In short:
 
 ```
 RULES.md                the rules of the game
+research/swap-order/    why the dealer swaps first, with the test results
 src/
   main.tsx              entry — mounts <App>
   App.tsx               the game hook -> the table, or the rules page at #rules
