@@ -21,7 +21,10 @@ export default function FaceUpCard({ card, swaps }: FaceUpCardProps) {
             {player === HUMAN ? "You " : "Bot "}
             {swap ? (
               <>
-                swapped <CardName card={swap.gave} /> for <CardName card={swap.took} />
+                picked up <CardName card={swap.took} />,{" "}
+                <span className="trump__clause">
+                  and set trump to <CardName card={swap.gave} />
+                </span>
               </>
             ) : (
               "passed"
