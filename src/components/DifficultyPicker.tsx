@@ -12,11 +12,11 @@ const LEVELS: [Difficulty, string][] = [
   ["hard", "Hard"],
 ];
 
-// How strong the bot is, in the top left corner.
+// How strong the bot is, next to its cards.
 export default function DifficultyPicker({ difficulty, fromNextRound, onChange }: DifficultyPickerProps) {
   return (
     <fieldset className="difficulty">
-      <legend>Difficulty</legend>
+      <legend>How strong the bot is</legend>
       <div className="difficulty__levels">
         {LEVELS.map(([level, label]) => (
           <label key={level}>

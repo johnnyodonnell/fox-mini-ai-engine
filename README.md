@@ -37,9 +37,9 @@ The full rules are in [RULES.md](RULES.md). In short:
 
 ## On screen
 
-- **Easy | Hard** in the top left corner sets the difficulty, and your browser remembers
-  it. Easy takes over at once. Hard starts with the next round if Easy has already moved
-  in this one, because it goes by how it would have played the round so far.
+- **Easy | Hard**, next to the bot's cards, sets how strong the bot is, and your browser
+  remembers it. Easy takes over at once. Hard starts with the next round if Easy has already
+  moved in this one, because it goes by how it would have played the round so far.
 - **One click** on a card swaps it for the face-up card, or plays it once the swap is
   over. While it's your turn to swap, the text under your hand says "Swap Trump or Pass".
 - **The red D** marks the dealer, as in `euchre-ai-engine`. The dealer decides on the
@@ -52,6 +52,9 @@ The full rules are in [RULES.md](RULES.md). In short:
 - **The bot moves at once**, but the game holds for a second after each deal, swap and
   finished trick. Your hand is locked meanwhile, so an accidental double-click can't do
   two things. The Hard bot uses the first holds of a round to load its table and to think.
+- **The thinking bar** shows up under the bot's cards if the bot needs longer than that, and
+  drains until it moves, like in the poker repos. You'll rarely see it, unless your
+  connection or your computer is slow.
 
 ## The Hard bot
 
@@ -135,6 +138,7 @@ src/
     useHash.ts          the end of the address, which says which page to show
   components/
     BotHand, Hand       the bot's cards face down; yours, clickable on your turn
+    ThinkBar            under the bot's cards, if you have to wait for its move
     FaceUpCard          the card that sets trump, and what each player did with it
     Table               the trick, its winner, the trick counts and the dealer button
     Scores              both match scores

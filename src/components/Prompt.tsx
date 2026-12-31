@@ -10,7 +10,7 @@ interface PromptProps {
 }
 
 // The row under your hand. Before the first trick it has your choice, or says that the bot
-// is deciding. After that it's mostly empty, but keeps its height, so nothing moves.
+// is deciding. After that it's empty, but keeps its height, so nothing moves.
 export default function Prompt({ state, holding, failed, onPass, onRetry }: PromptProps) {
   if (failed) {
     return (
@@ -23,9 +23,7 @@ export default function Prompt({ state, holding, failed, onPass, onRetry }: Prom
     );
   }
 
-  if (state.phase !== "swap") {
-    return <div className="prompt">{state.toAct === BOT && <p className="prompt__wait">The bot is thinking…</p>}</div>;
-  }
+  if (state.phase !== "swap") return <div className="prompt" />;
 
   if (state.toAct === BOT) {
     const youLead = state.firstLeader === HUMAN;

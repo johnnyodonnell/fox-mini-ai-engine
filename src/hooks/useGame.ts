@@ -51,7 +51,10 @@ export function useGame(difficulty: Difficulty): View & {
       });
       const bot = () => BOTS[latest.current.easyMoved ? "easy" : difficulty];
       const either: Bot = {
-        bestMove: (state) => bot().bestMove(state),
+        bestMove: (state) => {
+          if (runs.current === mine) show({ holding: false }); // from now on, you wait for the bot
+          return bot().bestMove(state);
+        },
         prepare: (state) => bot().prepare?.(state),
       };
       try {

@@ -155,12 +155,54 @@ h1 {
   box-shadow: -2px 0 4px rgba(15, 23, 42, 0.35);
 }
 
-/* The face-up card, the table box, and the scores. The outer columns are equally wide,
-   so the table box stays in the middle of the page. */
+.bot {
+  grid-column: 2;
+  position: relative;
+}
+
+/* The thinking bar of the poker repos and euchre-ai-engine, under the middle of the bot's
+   cards. It takes up no space: it fits in the gap above the table box. It only shows up if
+   the bot isn't done after 0.15 seconds. Then it drains from right to left, and loses half
+   of what's left every 3 seconds, so even in a long wait there's still some of it left. */
+.think-bar {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: calc(50% - 40px);
+  width: 80px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+  animation: think-hidden 0.15s step-end;
+}
+
+.think-bar__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #475569;
+  transform-origin: left;
+  animation: think-drain 27s 0.15s linear(0, 0.5, 0.75, 0.875, 0.938, 0.969, 0.984, 0.992, 0.996, 1) both;
+}
+
+@keyframes think-hidden {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes think-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* The bot's cards and its difficulty, and below them the face-up card, the table box and
+   the scores. The outer columns are equally wide, so the table box stays in the middle of
+   the page. */
 .table-area {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: 2.5rem;
+  gap: 1.25rem 2.5rem;
   width: 100%;
 }
 
@@ -335,18 +377,6 @@ h1 {
   line-height: 1.45;
 }
 
-/* Shows up only if the bot takes longer than the one-second hold that hides its thinking. */
-.prompt__wait {
-  color: var(--muted);
-  animation: appear 0.2s 1.2s both;
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
 /* buttons */
 
 .btn {
@@ -450,13 +480,13 @@ h1 {
   border-bottom: none;
 }
 
-/* The difficulty, in the top left corner. Like the info icon, it stays above the banner,
-   because between two rounds is a good time to change it. */
+/* The bot's difficulty, right of its cards and in line with its score. Like the info icon,
+   it stays above the banner, because between two rounds is a good time to change it. */
 .difficulty {
-  position: absolute;
+  position: relative;
   z-index: 11;
-  top: 1rem;
-  left: 1rem;
+  align-self: center;
+  justify-self: start;
   padding: 0;
   border: none;
   font-size: 0.85rem;
@@ -505,9 +535,11 @@ h1 {
   opacity: 0;
 }
 
+/* Below the switch, without moving it. */
 .difficulty p {
-  margin-top: 0.3rem;
-  text-align: center;
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  white-space: nowrap;
   color: var(--muted);
 }
 

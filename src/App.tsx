@@ -8,7 +8,7 @@ import RulesLink from "./components/RulesLink.tsx";
 import RulesPage from "./components/RulesPage.tsx";
 import Scores from "./components/Scores.tsx";
 import Table from "./components/Table.tsx";
-import { HUMAN, legalActions, other } from "./engine/game.ts";
+import { BOT, HUMAN, legalActions, other } from "./engine/game.ts";
 import { useDifficulty } from "./hooks/useDifficulty.ts";
 import { useGame } from "./hooks/useGame.ts";
 import { useHash } from "./hooks/useHash.ts";
@@ -24,6 +24,7 @@ export default function App() {
   const dealer = other(state.firstLeader);
   const swapping = state.phase === "swap";
   const yourTurn = !holding && state.toAct === HUMAN;
+  const thinking = !holding && !failed && state.toAct === BOT;
   const clickable = yourTurn
     ? new Set(legalActions(state).flatMap((action) => (action.type === "pass" ? [] : [action.card.id])))
     : null;
@@ -31,16 +32,15 @@ export default function App() {
   return (
     <main className="app">
       <h1>Fox Mini</h1>
-      <DifficultyPicker
-        difficulty={difficulty}
-        fromNextRound={difficulty === "hard" && easyMoved}
-        onChange={setDifficulty}
-      />
       <RulesLink />
 
-      <BotHand count={state.hands.bot.length} />
-
       <div className="table-area">
+        <BotHand count={state.hands.bot.length} thinking={thinking} />
+        <DifficultyPicker
+          difficulty={difficulty}
+          fromNextRound={difficulty === "hard" && easyMoved}
+          onChange={setDifficulty}
+        />
         <FaceUpCard card={state.faceUp} swaps={state.swaps} />
         <Table trick={state.trick} trickWinner={state.trickWinner} tricksWon={state.tricksWon} dealer={dealer} />
         <Scores score={state.score} />
