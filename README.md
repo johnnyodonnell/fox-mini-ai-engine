@@ -86,9 +86,10 @@ All of it is ordinary files in this repo, 10.6 MB in all, and nothing runs on a 
   the app's own files.
 
 It plays for points and ignores the match score. Near the end of a match that's a small
-weakness: a perfect player who also uses the score would win about 55 of 100 matches. It
-also expects both players to make a random move once in 100, so it knows how to punish
-mistakes.
+weakness: a perfect player who also uses the score would win about 55 of 100 matches.
+[How could the Hard bot be stronger?](research/stronger-bot/README.md) says what it would
+take to fix that, and why we haven't. The bot also expects both players to make a random
+move once in 100, so it knows how to punish mistakes.
 
 ### Working on it
 
@@ -107,6 +108,7 @@ cargo test --release   # solves small games and compares them with brute force
 ```
 RULES.md                the rules of the game
 research/swap-order/    why the dealer swaps first, with the test results
+research/stronger-bot/  how the Hard bot could be stronger, and why we left it as it is
 solver/                 solves the game for the Hard bot (Rust)
   src/
     cards, play         the rules, for all the hands that a player can have at once
