@@ -29,10 +29,11 @@ const PASS = 15;
 
 // `solverUrl` is the address of solver.wasm, and `tableUrl` gives the address of a table by
 // its name. That is the rank of the card that was turned up, from 0 for a 10 to 4 for an
-// ace, and the bot's seat: 0 if it leads, or 1 if it deals.
+// ace, and the bot's seat: 0 if it leads, or 1 if it deals. `load` gets a file by its address.
 export function createHardBot(
   solverUrl: string,
   tableUrl: (name: string) => string | Promise<string>,
+  load: (url: string) => Promise<Response> = fetch,
 ): HardBot {
   let solver: Solver | null = null;
   let table = "";
@@ -42,6 +43,12 @@ export function createHardBot(
     const result = last.then(work);
     last = result.catch(() => {});
     return result;
+  }
+
+  async function get(url: string): Promise<Response> {
+    const response = await load(url);
+    if (!response.ok) throw new Error(`Couldn't load ${url}: ${response.status}`);
+    return response;
   }
 
   function send(solver: Solver, bytes: ArrayLike<number>): void {
@@ -102,12 +109,6 @@ export function createHardBot(
       return picked.action;
     },
   };
-}
-
-async function get(url: string): Promise<Response> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Couldn't load ${url}: ${response.status}`);
-  return response;
 }
 
 // The tables are packed with gzip.

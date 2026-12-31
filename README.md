@@ -66,7 +66,10 @@ plays say about your hand, and mixes its moves so that you can't read it.
 The whole solution is far too big for a browser, so the bot plays in two parts:
 
 - **The swaps and trick 1** come from a table: one file for each rank that can be turned
-  up and each seat, 0.8 to 1.3 MB each. The bot loads the one that it needs for the round.
+  up and each seat, 0.8 to 1.3 MB each. The bot loads the one that it needs for the round,
+  and the browser saves it. After a new match or a refresh it's still there, so each one is
+  downloaded only once. The dev server is an exception: there, the page loads all of them as
+  soon as it opens, so you can stop the server and keep playing.
 - **From trick 2 on**, it solves the rest of the round in your browser, with the same Rust
   code compiled to WebAssembly. The table says what each of your hands is worth against the
   whole solution, and the live solve sees to it that none of them gets more than that. It
@@ -130,6 +133,7 @@ src/
   bot/
     client.ts           the Hard bot for the app — bestMove(state) asks the worker
     worker.ts           its own thread, so that the page stays quick
+    files.ts            loads the bot's files, and saves them in the browser
     hard.ts             turns the game into the solver's terms, and picks a move
     solver.wasm         the solver, compiled for the browser
     tables/             what it does in the swaps and trick 1 (rank turned up - seat)

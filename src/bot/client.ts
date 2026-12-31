@@ -1,5 +1,6 @@
 // The Hard bot for the app. The work happens in a thread of its own (worker.ts), which
-// starts the first time it's asked for something.
+// starts the first time it's asked for something. On the dev server it starts with the page
+// and loads all of the bot's files, so you can stop the server and still play against Hard.
 
 import type { Action, GameState } from "../engine/game.ts";
 import type { Reply, Request } from "./worker.ts";
@@ -46,3 +47,5 @@ export async function bestMove(state: GameState): Promise<Action> {
 export function prepare(state: GameState): void {
   request("prepare", state).catch(() => {});
 }
+
+if (import.meta.env.DEV) worker = start();
