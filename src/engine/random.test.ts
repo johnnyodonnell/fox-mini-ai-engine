@@ -2,17 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { POINTS, applyAction, collectTrick, createGame, matchWinner, nextRound, other } from "./game.ts";
 import type { GameState } from "./game.ts";
 import { bestMove } from "./random.ts";
-
-// Seeded, so a failure can be repeated (mulberry32).
-function seeded(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seeded } from "./seeded.ts";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockImplementation(seeded(1));

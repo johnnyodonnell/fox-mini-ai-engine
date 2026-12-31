@@ -1,0 +1,3 @@
+# Every browser the app supports has WebAssembly's vector instructions.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

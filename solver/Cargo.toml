@@ -1,0 +1,20 @@
+[package]
+name = "fox-mini-solver"
+version = "0.1.0"
+edition = "2021"
+description = "Solves Fox Mini for the Hard bot: trains its tables, and finishes each round live in the browser."
+publish = false
+
+[lib]
+name = "fox_mini_solver"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# The tests solve small games.
+[profile.test]
+opt-level = 3

@@ -1,26 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HUMAN, applyAction, createGame, nextRound } from "../engine/game.ts";
+import * as hard from "../bot/client.ts";
+import { BOT, HUMAN, applyAction, createGame, nextRound } from "../engine/game.ts";
 import type { Action, GameState } from "../engine/game.ts";
-// The bot. Swap this one import to plug in a different one.
-import { bestMove } from "../engine/random.ts";
+import * as easy from "../engine/random.ts";
 import { needsPause, playOn } from "./playOn.ts";
+import type { Bot } from "./playOn.ts";
+import type { Difficulty } from "./useDifficulty.ts";
+
+const BOTS: Record<Difficulty, Bot> = { easy, hard };
 
 interface View {
   state: GameState;
   holding: boolean; // the game is pausing, so your controls are off
+  failed: boolean; // the bot couldn't move, so the game waits for a retry
+  // Easy has moved in this round, so it also finishes it. Hard can't take over, because
+  // it plays by how it would have played the round so far.
+  easyMoved: boolean;
 }
 
-export function useGame(): View & {
+export function useGame(difficulty: Difficulty): View & {
   act: (action: Action) => void;
   next: () => void; // the next round, or a new match once this one is over
+  retry: () => void; // asks the bot again after it failed
 } {
-  const [view, setView] = useState<View>(() => ({ state: createGame(), holding: true }));
+  const [view, setView] = useState<View>(() => ({
+    state: createGame(),
+    holding: true,
+    failed: false,
+    easyMoved: false,
+  }));
   const latest = useRef(view);
   // Counts the runs: one that was replaced by a newer run stops.
   const runs = useRef(0);
 
-  const show = useCallback((state: GameState, holding: boolean) => {
-    latest.current = { state, holding };
+  const show = useCallback((change: Partial<View>) => {
+    latest.current = { ...latest.current, ...change };
     setView(latest.current);
   }, []);
 
@@ -28,20 +42,42 @@ export function useGame(): View & {
   const run = useCallback(
     async (start: GameState) => {
       const mine = ++runs.current;
-      let state = start;
-      show(state, needsPause(state));
-      for await (const following of playOn(start, bestMove)) {
-        if (runs.current !== mine) return;
-        state = following;
-        show(state, needsPause(state));
+      const newRound = start.swaps.length === 0;
+      show({
+        state: start,
+        holding: needsPause(start),
+        failed: false,
+        easyMoved: !newRound && latest.current.easyMoved,
+      });
+      const bot = () => BOTS[latest.current.easyMoved ? "easy" : difficulty];
+      const either: Bot = {
+        bestMove: (state) => bot().bestMove(state),
+        prepare: (state) => bot().prepare?.(state),
+      };
+      try {
+        for await (const state of playOn(start, either)) {
+          if (runs.current !== mine) return;
+          const botMoved = latest.current.state.toAct === BOT;
+          show({
+            state,
+            holding: needsPause(state),
+            easyMoved: latest.current.easyMoved || (botMoved && difficulty === "easy"),
+          });
+        }
+        if (runs.current === mine) show({ holding: false });
+      } catch (error) {
+        console.error(error);
+        if (runs.current === mine) show({ failed: true });
       }
-      if (runs.current === mine) show(state, false);
     },
-    [show],
+    [difficulty, show],
   );
 
+  // Starts the first round. When you change the difficulty, the new bot takes over what
+  // the old one was about to do.
   useEffect(() => {
-    void run(latest.current.state);
+    const { state, holding } = latest.current;
+    if (holding || state.toAct !== HUMAN) void run(state);
     return () => {
       runs.current++;
     };
@@ -63,5 +99,9 @@ export function useGame(): View & {
     if (state.phase === "match-over") void run(createGame());
   }, [run]);
 
-  return { ...view, act, next };
+  const retry = useCallback(() => {
+    if (latest.current.failed) void run(latest.current.state);
+  }, [run]);
+
+  return { ...view, act, next, retry };
 }

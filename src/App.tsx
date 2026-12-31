@@ -1,18 +1,21 @@
 import Banner from "./components/Banner.tsx";
 import BotHand from "./components/BotHand.tsx";
+import DifficultyPicker from "./components/DifficultyPicker.tsx";
 import FaceUpCard from "./components/FaceUpCard.tsx";
 import Hand from "./components/Hand.tsx";
+import Prompt from "./components/Prompt.tsx";
 import RulesLink from "./components/RulesLink.tsx";
 import RulesPage from "./components/RulesPage.tsx";
 import Scores from "./components/Scores.tsx";
-import SwapPrompt from "./components/SwapPrompt.tsx";
 import Table from "./components/Table.tsx";
 import { HUMAN, legalActions, other } from "./engine/game.ts";
+import { useDifficulty } from "./hooks/useDifficulty.ts";
 import { useGame } from "./hooks/useGame.ts";
 import { useHash } from "./hooks/useHash.ts";
 
 export default function App() {
-  const { state, holding, act, next } = useGame();
+  const [difficulty, setDifficulty] = useDifficulty();
+  const { state, holding, failed, easyMoved, act, next, retry } = useGame(difficulty);
   const hash = useHash();
   // The match stays in useGame, so it's still there when you come back from the rules.
   if (hash === "#rules") return <RulesPage />;
@@ -28,6 +31,11 @@ export default function App() {
   return (
     <main className="app">
       <h1>Fox Mini</h1>
+      <DifficultyPicker
+        difficulty={difficulty}
+        fromNextRound={difficulty === "hard" && easyMoved}
+        onChange={setDifficulty}
+      />
       <RulesLink />
 
       <BotHand count={state.hands.bot.length} />
@@ -43,7 +51,13 @@ export default function App() {
         clickable={clickable}
         onPick={(card) => act({ type: swapping ? "swap" : "play", card })}
       />
-      <SwapPrompt state={state} holding={holding} onPass={() => act({ type: "pass" })} />
+      <Prompt
+        state={state}
+        holding={holding}
+        failed={failed}
+        onPass={() => act({ type: "pass" })}
+        onRetry={retry}
+      />
 
       <Banner state={state} onNext={next} />
     </main>

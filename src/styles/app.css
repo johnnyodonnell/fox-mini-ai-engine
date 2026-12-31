@@ -335,6 +335,18 @@ h1 {
   line-height: 1.45;
 }
 
+/* Shows up only if the bot takes longer than the one-second hold that hides its thinking. */
+.prompt__wait {
+  color: var(--muted);
+  animation: appear 0.2s 1.2s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 /* buttons */
 
 .btn {
@@ -436,6 +448,72 @@ h1 {
 .banner__table tr:last-child td,
 .banner__table tr:last-child th {
   border-bottom: none;
+}
+
+/* The difficulty, in the top left corner. Like the info icon, it stays above the banner,
+   because between two rounds is a good time to change it. */
+.difficulty {
+  position: absolute;
+  z-index: 11;
+  top: 1rem;
+  left: 1rem;
+  padding: 0;
+  border: none;
+  font-size: 0.85rem;
+}
+
+.difficulty legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.difficulty__levels {
+  display: flex;
+  width: max-content;
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.difficulty label {
+  position: relative;
+  padding: 0.25rem 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.difficulty label:hover {
+  color: var(--text);
+}
+
+.difficulty label:has(:checked) {
+  color: #ffffff;
+  background: var(--text);
+}
+
+.difficulty label:has(:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* The label takes the clicks and shows the choice. */
+.difficulty input {
+  position: absolute;
+  opacity: 0;
+}
+
+.difficulty p {
+  margin-top: 0.3rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* On the dark background of the banner. */
+.app:has(.banner) .difficulty p {
+  color: var(--surface);
 }
 
 /* The info icon in the corner. It stays above the banner, so that you can look up why a

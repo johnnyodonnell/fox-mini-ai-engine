@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { BOT, HUMAN, applyAction, createGame, legalActions, other } from "../engine/game.ts";
 import type { Action, GameState, Player } from "../engine/game.ts";
-import { playOn } from "./playOn.ts";
+import { needsPause, playOn } from "./playOn.ts";
+import type { Bot } from "./playOn.ts";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -30,12 +31,12 @@ function whatHappened(state: GameState): string {
 }
 
 // What playOn does from `start`, each step with its time in milliseconds.
-async function timeline(start: GameState, bot: (state: GameState) => Action | Promise<Action>): Promise<string[]> {
+async function timeline(start: GameState, bestMove: Bot["bestMove"], prepare?: Bot["prepare"]): Promise<string[]> {
   const began = Date.now();
   const log: string[] = [];
   const note = (what: string) => log.push(`${Date.now() - began} ${what}`);
   const done = (async () => {
-    for await (const state of playOn(start, bot)) note(whatHappened(state));
+    for await (const state of playOn(start, { bestMove, prepare })) note(whatHappened(state));
     note("yours");
   })();
   await Promise.all([done, vi.runAllTimersAsync()]);
@@ -85,7 +86,7 @@ test("a whole round plays through to its result", async () => {
   for (let step = 0; state.phase !== "round-over" && step < 50; step++) {
     const began = Date.now();
     const run = (async () => {
-      for await (const following of playOn(state, swapper)) state = following;
+      for await (const following of playOn(state, { bestMove: swapper })) state = following;
     })();
     await Promise.all([run, vi.runAllTimersAsync()]);
     seconds += (Date.now() - began) / 1000;
@@ -102,6 +103,14 @@ test("waits for a bot that takes its time", async () => {
     return passer(state);
   };
   expect(await timeline(fresh(HUMAN), slow)).toEqual(["1700 bot passes", "1700 yours"]);
+});
+
+test("gives the bot a head start at every hold", async () => {
+  const seen: GameState[] = [];
+  const holds = await timeline(fresh(HUMAN), swapper, (state) => seen.push(state));
+  expect(holds).toEqual(["1000 bot swaps", "2000 yours"]);
+  expect(seen.map((state) => state.swaps.length)).toEqual([0, 1]);
+  expect(seen.every(needsPause)).toBe(true);
 });
 
 test("an illegal move from the bot stops the game with an error", async () => {
