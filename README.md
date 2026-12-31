@@ -24,22 +24,27 @@ Then open the printed URL. A refresh starts a new match. Desktop browsers only.
 The full rules are in [RULES.md](RULES.md). In short:
 
 - **Deck**: 15 cards, A K Q J 10 of hearts, spades and diamonds. Each player gets
-  five, and one card is turned face up. Its suit is trump for now.
-- **Swap**: each player may swap one card for the face-up card, or pass. The player
-  who doesn't lead decides first. The card that's face up at the end sets trump.
-- **Play**: five tricks. Follow suit if you can. The highest trump wins, or else the
-  highest card of the suit led, and the winner leads next.
+  five, and one more is turned face up. Its suit is trump.
+- **Swap**: each player may swap one card for the face-up card, or pass. The dealer
+  decides first. The card that's face up at the end sets trump.
+- **Play**: five tricks, and the player who didn't deal leads the first. Follow suit if
+  you can. The highest trump wins, or else the highest card of the suit led, and the
+  winner leads next.
 - **Score**: 6 points for 0, 3 or 4 tricks, 1 for one trick, 3 for two, and nothing
   for all five.
 - **Match**: to 21. The higher total wins, and if they're level, the winner of the
-  last round does. The lead alternates from round to round.
+  last round does. The deal alternates from round to round.
 
 ## On screen
 
 - **One click** on a card swaps it for the face-up card, or plays it once the swap is
-  over. The text under your hand says who decides and what the click does.
+  over. While it's your turn to swap, the text under your hand says "Swap Trump or Pass".
+- **The red D** marks the dealer, as in `euchre-ai-engine`. The dealer decides on the
+  swap first, and the other player leads.
+- **The info icon** in the top right corner opens the rules page, with the points table.
+  Your match is still there when you come back.
 - **Swaps stay listed** under the face-up card for the whole round, because both
-  players saw them. The points table is always visible.
+  players saw them.
 - **Your hand** always runs hearts, spades, diamonds, and high to low in each suit.
 - **The bot moves at once**, but the game holds for a second after each deal, swap and
   finished trick. Your hand is locked meanwhile, so an accidental double-click can't do
@@ -51,20 +56,23 @@ The full rules are in [RULES.md](RULES.md). In short:
 RULES.md                the rules of the game
 src/
   main.tsx              entry — mounts <App>
-  App.tsx               the game hook -> the table
+  App.tsx               the game hook -> the table, or the rules page at #rules
   engine/
     game.ts             pure rules — no React, no side effects
     random.ts           the bot — bestMove(state) picks a random legal move
   hooks/
     useGame.ts          holds the state; runs the bot to your next decision
     playOn.ts           the bot's turns and the one-second holds
+    useHash.ts          the end of the address, which says which page to show
   components/
     BotHand, Hand       the bot's cards face down; yours, clickable on your turn
     FaceUpCard          the card that sets trump, and what each player did with it
-    Table               the trick, the winner highlighted, and the trick counts
-    Scores, PointsTable both match scores, and what each number of tricks pays
+    Table               the trick, its winner, the trick counts and the dealer button
+    Scores              both match scores
     SwapPrompt          the text and the Pass button under your hand
     Banner              a round's result, and the match's end
+    RulesLink           the info icon that opens the rules
+    RulesPage           the rules for players, with PointsTable
     Card, CardName, SuitIcon, labels
   styles/app.css        every style, in fox-lite's look
 ```

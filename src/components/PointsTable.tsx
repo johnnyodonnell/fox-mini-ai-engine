@@ -1,7 +1,6 @@
 import { POINTS, TRICKS_PER_ROUND } from "../engine/game.ts";
 
-// What each number of tricks pays. It's always on screen, so that you can see that
-// taking all 5 pays nothing.
+// What each number of tricks pays.
 export default function PointsTable() {
   return (
     <table className="points">

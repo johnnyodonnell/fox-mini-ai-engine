@@ -20,7 +20,7 @@ There are 15 cards: A, K, Q, J and 10 of Hearts, Diamonds and Spades. The ace is
 - Turn one card face up. Its suit is trump for now.
 - The other 4 cards stay face down and aren't used in this round.
 
-Choose at random who leads in the first round. After that, the lead alternates from round to round.
+Choose at random who leads in the first round. After that, the lead alternates from round to round. The player who doesn't lead is the dealer.
 
 ### 2. Swap
 
@@ -75,5 +75,5 @@ The leader decides next. If they swap too, the card they put down sets the trump
 
 ## Notes for the app
 
-- **Keep the points table on screen at all times.** New players tend to go for every trick, and they should be able to see that taking all 5 pays nothing.
+- **Keep the points table one click away.** New players tend to go for every trick, and they should be able to see that taking all 5 pays nothing. It's on the rules page, which the info icon opens.
 - **Optional: a first match without the swap.** The swap is the hardest decision, and the game also works without it. The suit of the face-up card is then simply trump.

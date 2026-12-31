@@ -6,16 +6,14 @@ import CardName from "./CardName.tsx";
 interface FaceUpCardProps {
   card: CardType;
   swaps: SwapDecision[];
-  // Whether both players have decided, so trump can't change any more.
-  settled: boolean;
 }
 
 // The card that sets trump, where fox-lite shows its decree, and what each player
 // did with it. That stays up all round, since both players saw it.
-export default function FaceUpCard({ card, swaps, settled }: FaceUpCardProps) {
+export default function FaceUpCard({ card, swaps }: FaceUpCardProps) {
   return (
     <div className="trump">
-      <div className="trump__label">{settled ? "Trump" : "Trump for now"}</div>
+      <div className="trump__label">Trump</div>
       <Card card={card} />
       <ul className="trump__swaps">
         {swaps.map(({ player, swap }) => (
