@@ -1,0 +1,30 @@
+import { BOT, HUMAN } from "../engine/game.ts";
+import type { Play, Player } from "../engine/game.ts";
+import Card from "./Card.tsx";
+
+interface TableProps {
+  trick: Play[];
+  trickWinner: Player | null;
+  tricksWon: Record<Player, number>;
+}
+
+// The white box with the current trick: the bot's card up on the left and yours down
+// on the right, each nearest its owner's hand. A finished trick highlights the winner.
+export default function Table({ trick, trickWinner, tricksWon }: TableProps) {
+  return (
+    <div className="table">
+      <div className="table__tricks">Bot tricks: {tricksWon.bot}</div>
+      <div className="trick">
+        {[BOT, HUMAN].map((player) => {
+          const play = trick.find((p) => p.player === player);
+          return (
+            <div key={player} className={`trick__slot${trickWinner === player ? " trick__slot--winner" : ""}`}>
+              {play ? <Card card={play.card} /> : <div className="card card--empty" />}
+            </div>
+          );
+        })}
+      </div>
+      <div className="table__tricks">Your tricks: {tricksWon.human}</div>
+    </div>
+  );
+}

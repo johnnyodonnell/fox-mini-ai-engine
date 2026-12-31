@@ -1,3 +1,414 @@
+/* fox-lite-ai-engine's look: its colors, cards, table box, score badges and banner. */
+
+:root {
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --line: #d4d4d8;
+  --text: #18181b;
+  --muted: #71717a;
+  --highlight: #fef9c3;
+  --suit-red: #dc2626;
+  --suit-black: #18181b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
 body {
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1rem 1rem;
+  width: 100%;
+  max-width: 960px;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* suits */
+
+.suit--red {
+  color: var(--suit-red);
+}
+
+.suit--black {
+  color: var(--suit-black);
+}
+
+/* A card named in a sentence. */
+.card-name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-name svg {
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.05em;
+  vertical-align: -0.06em;
+}
+
+/* card */
+
+.card {
+  flex: none;
+  width: 64px;
+  height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: inherit;
+  user-select: none;
+}
+
+.card__rank {
+  font-size: 1.4rem;
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+.card__suit {
+  display: flex;
+  font-size: 1.6rem;
+  align-self: flex-end;
+}
+
+.card--face-down {
+  background: repeating-linear-gradient(
+      45deg,
+      #475569,
+      #475569 6px,
+      #334155 6px,
+      #334155 12px
+    );
+  border-color: #334155;
+}
+
+.card--empty {
+  background: transparent;
+  border-style: dashed;
+}
+
+.card--clickable {
+  cursor: pointer;
+  transition: transform 0.05s ease, box-shadow 0.15s ease;
+}
+
+.card--clickable:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card--clickable:active {
+  transform: translateY(-2px);
+}
+
+.card--dimmed {
+  opacity: 0.4;
+}
+
+/* hands */
+
+.hand {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  /* Keeps its place once it's empty, so the rest of the page doesn't move. */
+  min-height: 96px;
+}
+
+/* Not your turn, or the game is pausing: no card can be clicked. */
+.hand--locked {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.hand--bot {
+  gap: 0;
+}
+
+.hand--bot .card + .card {
+  margin-left: -28px;
+  /* Edges each card, so that they don't merge into one block. */
+  box-shadow: -2px 0 4px rgba(15, 23, 42, 0.35);
+}
+
+/* The face-up card, the table box, and the scores. The outer columns are equally wide,
+   so the table box stays in the middle of the page. */
+.table-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 1fr);
+  column-gap: 2.5rem;
+  width: 100%;
+}
+
+/* Half a laptop's screen. */
+@media (max-width: 760px) {
+  .table-area {
+    column-gap: 1rem;
+  }
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem 2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.table__tricks {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* trick */
+
+.trick {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.trick__slot {
+  padding: 6px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+/* Your card sits lower than the bot's, so each one is nearer its owner's hand. */
+.trick__slot + .trick__slot {
+  margin-top: 32px;
+}
+
+.trick__slot--winner {
+  background: var(--highlight);
+}
+
+/* the face-up card */
+
+/* Wide enough for its longest line, so the card doesn't move when the swaps come in. */
+.trump {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: 12.5rem;
+  max-width: 100%;
+}
+
+.trump .card {
+  width: 48px;
+  height: 72px;
+}
+
+.trump .card__rank {
+  font-size: 1.05rem;
+}
+
+.trump .card__suit {
+  font-size: 1.2rem;
+}
+
+.trump__label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* What each player did with it. */
+.trump__swaps {
+  margin-top: 0.35rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* scores */
+
+.scores {
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.score {
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  white-space: nowrap;
+}
+
+.points {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  border-spacing: 0;
+  padding: 0.3rem 0.35rem;
+  font-size: 0.8rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.points th {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.points td {
+  padding: 0.1rem 0.45rem;
+}
+
+/* The points you'd get are what matters, so they stand out. */
+.points td:nth-child(2) {
+  font-weight: 700;
+}
+
+/* the swap, under your hand */
+
+.prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* buttons */
+
+.btn {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.6rem 1.5rem;
+  color: #ffffff;
+  background: var(--text);
+  border: 1px solid var(--text);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn--secondary {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+/* banner */
+
+.banner {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  z-index: 10;
+}
+
+.banner__title {
+  background: var(--surface);
+  font-size: 1.4rem;
+  font-weight: 700;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+}
+
+/* No wider than the table below it, so it doesn't cover the points table. */
+.banner__subtitle {
+  max-width: 18rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+}
+
+.banner__table {
+  background: var(--surface);
+  border-radius: 8px;
+  border-collapse: collapse;
+  overflow: hidden;
+}
+
+.banner__table th,
+.banner__table td {
+  padding: 0.5rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.banner__table thead th {
+  background: var(--bg);
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.banner__table tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.banner__table tr:last-child td,
+.banner__table tr:last-child th {
+  border-bottom: none;
 }
