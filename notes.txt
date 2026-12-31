@@ -1,4 +1,6 @@
 
 * Future ideas
-    - Winning 2 tricks should probably just earn you 2 points, not 3
+    - I should consider updating the rules so that 2 tricks earns you
+            2 points, not 3; but I'm undecided about this right now.
+            Would be a good question for Claude.
 
